@@ -1,0 +1,21 @@
+<h2>Bejelentkezés</h2>
+
+<div>
+  <input [(ngModel)]="username" placeholder="Felhasználónév" />
+</div>
+
+<br>
+
+<div>
+  <input [(ngModel)]="password" type="password" placeholder="Jelszó" />
+</div>
+
+<br>
+
+<button (click)="login()">Belépés</button>
+
+<br><br>
+
+<div *ngIf="errorMsg" style="color:red">
+  {{ errorMsg }}
+</div>

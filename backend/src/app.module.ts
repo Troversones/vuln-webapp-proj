@@ -6,6 +6,8 @@ import { TestEntity } from './common/test.entity/test.entity';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { CommentsModule } from './comments/comments.module';
+import { UserModule } from './user/user.module';
+import { DatabaseSeederService } from './database.seeder';
 
 @Module({
   imports: [
@@ -21,8 +23,9 @@ import { CommentsModule } from './comments/comments.module';
     }),
     TypeOrmModule.forFeature([TestEntity]),
     CommentsModule,
+    UserModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, DatabaseSeederService],
 })
 export class AppModule {}
