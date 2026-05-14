@@ -1,0 +1,24 @@
+<section
+  class="target-page"
+  [class.danger-active]="dangerousMode"
+  [class.frame-target]="isEmbedded"
+  (wheel)="stopIframeScroll($event)"
+>
+  <div class="target-panel">
+    <p class="eyebrow">Sérülékeny iframe céloldal</p>
+    <h1>Clickjacking Target Page</h1>
+    <p class="description">
+      Ez az oldal szándékosan iframe-be ágyazható, hogy a clickjacking demo
+      bemutassa a megtévesztő kattintás működését.
+    </p>
+
+    <button class="danger-button" type="button" (click)="enableDangerousMode()">
+      Veszélyes mód bekapcsolása
+    </button>
+
+    <div class="status-box" *ngIf="dangerousMode">
+      <strong>Veszélyes mód aktiválva!</strong>
+      <span>A rejtett céloldali művelet lefutott.</span>
+    </div>
+  </div>
+</section>

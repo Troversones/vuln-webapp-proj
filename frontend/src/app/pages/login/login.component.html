@@ -1,21 +1,84 @@
-<h2>Bejelentkezés</h2>
+<section class="login-page">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <p class="eyebrow">Demo bejelentkez&eacute;s</p>
+        <h1>Bejelentkez&eacute;s</h1>
+      </div>
+    </div>
 
-<div>
-  <input [(ngModel)]="username" placeholder="Felhasználónév" />
-</div>
+    <p class="card-text">
+      A v&eacute;dett demo oldalak, p&eacute;ld&aacute;ul az <a routerLink="/idor">IDOR</a>,
+      <a routerLink="/csrf">CSRF</a> &eacute;s <a routerLink="/profile/1">Profil</a>
+      megnyit&aacute;s&aacute;hoz el&ouml;sz&ouml;r jelentkezz be az egyik el&ouml;re l&eacute;trehozott teszt
+      felhaszn&aacute;l&oacute;val.
+    </p>
 
-<br>
+    <div class="alert alert-warning">
+      <strong>Oktat&aacute;si demo:</strong>
+      <span>
+        A felhaszn&aacute;l&oacute;k &eacute;s jelszavak sz&aacute;nd&eacute;kosan l&aacute;that&oacute;k, mert a c&eacute;l a
+        s&eacute;r&uuml;l&eacute;kenys&eacute;gek bemutat&aacute;sa, nem egy production authentik&aacute;ci&oacute;s rendszer.
+      </span>
+    </div>
+  </div>
 
-<div>
-  <input [(ngModel)]="password" type="password" placeholder="Jelszó" />
-</div>
+  <div class="login-layout">
+    <div class="card login-card">
+      <h2>Login form</h2>
 
-<br>
+      <form class="login-form" (ngSubmit)="login()">
+        <div class="form-group">
+          <label for="username">Felhaszn&aacute;l&oacute;n&eacute;v</label>
+          <input
+            id="username"
+            name="username"
+            [(ngModel)]="username"
+            placeholder="p&eacute;ld&aacute;ul alice"
+            autocomplete="username"
+          />
+        </div>
 
-<button (click)="login()">Belépés</button>
+        <div class="form-group">
+          <label for="password">Jelsz&oacute;</label>
+          <input
+            id="password"
+            name="password"
+            [(ngModel)]="password"
+            type="password"
+            placeholder="p&eacute;ld&aacute;ul alice123"
+            autocomplete="current-password"
+          />
+        </div>
 
-<br><br>
+        <button type="submit" class="submit-button">Bel&eacute;p&eacute;s</button>
 
-<div *ngIf="errorMsg" style="color:red">
-  {{ errorMsg }}
-</div>
+        <div *ngIf="errorMsg" class="error-message">
+          {{ errorMsg }}
+        </div>
+      </form>
+    </div>
+
+    <div class="card demo-users-card">
+      <h2>Haszn&aacute;lhat&oacute; demo userek</h2>
+      <p class="card-text">
+        Kattints egy felhaszn&aacute;l&oacute;ra, &eacute;s a mez&#337;k automatikusan kit&ouml;lt&#337;dnek.
+      </p>
+
+      <div class="demo-user-list">
+        <button
+          type="button"
+          class="demo-user"
+          *ngFor="let user of demoUsers"
+          (click)="selectDemoUser(user)"
+        >
+          <span>
+            <strong>{{ user.username }}</strong>
+            <small>{{ user.note }}</small>
+          </span>
+          <code>{{ user.password }}</code>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

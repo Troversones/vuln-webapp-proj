@@ -1,174 +1,131 @@
 <div class="stored-xss">
-  <div class="card">
+  <div class="card hero-card">
     <div class="card-header">
       <lucide-icon [img]="Bug" class="icon icon-red"></lucide-icon>
-      <h1>Tárolt Cross-Site Scripting (Stored XSS)</h1>
-    </div>
-    <p class="card-text">
-      A Stored XSS (más néven Persistent XSS) akkor fordul elő, amikor a
-      rosszindulatú script tartósan eltárolódik a cél szerveren <br />
-      — például egy adatbázisban, message forum-ban, comment field-ben vagy
-      bármilyen más adattárolóban. <br />
-      Amikor más felhasználók lekérik ezt a tárolt adatot, a rosszindulatú
-      script lefut a böngészőjükben. Ez lehetővé teszi a támadók számára, hogy
-      érzékeny információkat lopjanak el, session cookie-kat szerezzenek meg,
-      vagy akár teljesen átvegyék az áldozat fiókját.
-    </p>
-    <p><br>
-      Erről bővebben:
-      <a
-        href="https://portswigger.net/web-security/cross-site-scripting/stored"
-        target="_blank"
-        >Portswigger Stored XSS</a
-      >
-    </p>
-  </div>
-
-  <!-- How It Works -->
-  <div class="card">
-    <h2>Hogyan működik az XSS?</h2>
-    <div class="steps">
-      <div class="step">
-        <div class="step-number">1.</div>
-        <div>
-          <strong>Injektálás:</strong> A támadó rosszindulatú JavaScript kódot
-          küld be egy input mezőn keresztül (például egy comment form
-          segítségével).
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-number">2.</div>
-        <div>
-          <strong>Tárolás:</strong> Az alkalmazás elmenti ezt a rosszindulatú
-          kódot az adatbázisába, megfelelő input sanitization (beviteli mezők
-          tisztítása) nélkül.
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-number">3.</div>
-        <div>
-          <strong>Betöltés:</strong> Amikor egy másik felhasználó megtekinti az
-          érintett oldalt, az alkalmazás lekéri a tárolt adatokat az
-          adatbázisból, és beilleszti azokat az oldal tartalmába.
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-number">4.</div>
-        <div>
-          <strong>Végrehajtás:</strong> Az áldozat böngészője megkapja az
-          oldalt, a scriptet pedig a megbízható site részének tekinti, ezért
-          lefuttatja azt — ezzel a támadónak hozzáférést biztosít a user
-          session-jéhez.
-        </div>
+      <div>
+        <p class="eyebrow">Stored XSS demo</p>
+        <h1>Tárolt Cross-Site Scripting</h1>
       </div>
     </div>
-    <p>
-      Erről bővebben:
-      <a
-        href="https://portswigger.net/web-security/cross-site-scripting#how-does-xss-work"
-        target="_blank"
-        >Portswigger XSS</a
-      >
-    </p>
-  </div>
 
-  <!-- Vulnerable Code Example -->
-  <div class="card">
-    <h2>Sérülékeny kód példa</h2>
     <p class="card-text">
-      A következő példa egy egyszerű Angular komponenst mutat be, amely
-      sérülékeny a Stored XSS támadásokkal szemben. A `comment.content` mező
-      nincs megfelelően tisztítva vagy kódolva, így a rosszindulatú JavaScript
-      kód végrehajtódhat, amikor a kommenteket megjelenítjük.
-      <br><br>
-      Több információkért az Angular biztonsági útmutatójában:
-      <a
-        href="https://angular.dev/best-practices/security#angulars-cross-site-scripting-security-model"
-        target="_blank"
-        >Angular XSS Guide</a>
+      A Stored XSS akkor fordul elő, amikor a támadó által beküldött tartalom
+      tartósan eltárolódik az alkalmazásban, majd később más felhasználók
+      böngészőjében is megjelenik. Ha a tartalom HTML-ként vagy scriptként fut,
+      a támadó kódja a megbízható oldal kontextusában hajtódhat végre.
     </p>
-    <app-code-block title="vulnerable-component.ts" [code]="vulnerableCode">
-    </app-code-block>
-  </div>
 
-  <!-- Attack Examples -->
-  <div class="card">
-    <h2>Példa támadás kódja</h2>
-    <p class="card-text">
-      Próbáld ki a következő XSS payloadokat a sérülékeny komment űrlapon:
-    </p>
-    <app-code-block title="Xss-Payload.txt" [code]="xssRawCode">
-    </app-code-block>
     <div class="alert alert-danger">
       <lucide-icon [img]="TriangleAlert" class="alert-icon"></lucide-icon>
       <div>
         <p>
-          <strong>Megjegyzés:</strong> Ebben a demóban az Angular beépített
-          biztonsági mechanizmusai miatt a kód nem futna le alap helyzetben, de
-          az alábbi komment szekcióban bemutatjuk, hogyan nézne ki egy tényleg
-          sebezhető alkalmazás.
+          <strong>Oktatási célú sérülékenység:</strong> Ez a komponens
+          szándékosan megkerüli az Angular alapértelmezett védelmeit, hogy a
+          Stored XSS hatása látványosan demonstrálható legyen.
         </p>
       </div>
     </div>
   </div>
 
-  <!-- Interactive Demo (integrated with component) -->
   <div class="card">
-    <h2>interaktív Demo: Sérülékeny komment</h2>
+    <h2>Hogyan működik?</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1.</div>
+        <div>
+          <strong>Beküldés:</strong> a felhasználó kommentként HTML vagy
+          JavaScript payloadot ad meg.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">2.</div>
+        <div>
+          <strong>Tárolás:</strong> a backend eltárolja a komment tartalmát az
+          adatbázisban.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">3.</div>
+        <div>
+          <strong>Megjelenítés:</strong> a frontend a tárolt kommenteket újra
+          lekéri, majd szándékosan HTML-ként jeleníti meg.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">4.</div>
+        <div>
+          <strong>Végrehajtás:</strong> a script payload lefuthat a böngészőben,
+          így a sérülékenység látványosan bemutatható.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Sérülékeny kódrészlet</h2>
+    <p class="card-text">
+      A demo lényege, hogy a komment tartalma nem egyszerű szövegként jelenik
+      meg. A komponens a <strong>bypassSecurityTrustHtml</strong> használatával
+      megbízhatónak jelöli a felhasználói tartalmat, majd a script tageket is
+      újra létrehozza.
+    </p>
+    <app-code-block title="xss.component.ts" [code]="vulnerableCode"></app-code-block>
+  </div>
+
+  <div class="card">
+    <h2>Példa XSS payloadok</h2>
+    <p class="card-text">
+      Ezeket a komment űrlapon lehet kipróbálni. A payloadok egyszerűek, hogy a
+      működés könnyen screenshotolható legyen.
+    </p>
+    <app-code-block title="xss-payloads.txt" [code]="xssRawCode"></app-code-block>
+  </div>
+
+  <div class="card demo-card">
+    <h2>Interaktív demo: sérülékeny kommentfal</h2>
     <p class="demo-description">
-      Próbáld ki magad! Írj be egy kommentet a lenti űrlapon, és nézd meg,
-      hogyan jelenik meg az oldal alján. Próbálj meg XSS payloadokat is
-      beilleszteni a komment mezőbe, és figyeld meg a hatást. (referenciaként
-      ott vannak a fentebbi példák)
+      Adj meg egy felhasználónevet és kommentet. Normál szöveg mellett HTML vagy
+      XSS payload is beküldhető, majd a kommentlista újratöltésekor megjelenik.
     </p>
 
     <form class="comment-form" (ngSubmit)="submit()" #commentForm="ngForm">
       <div class="form-group">
-        <label for="username">felhasználónév:</label>
+        <label for="username">Felhasználónév</label>
         <input
           id="username"
           type="text"
           name="username"
-          placeholder="Írj be egy felhasználónevet"
+          placeholder="például alice"
           [(ngModel)]="newUsername"
           required
-          style="width: 100%"
         />
       </div>
+
       <div class="form-group">
-        <label for="comment">komment:</label>
+        <label for="comment">Komment</label>
         <textarea
           id="comment"
           name="comment"
-          placeholder="Vigyél fel egy xss payload-ot vagy bármi mást!"
+          placeholder="Írj be normál kommentet vagy XSS payloadot"
           [(ngModel)]="newComment"
           rows="4"
           required
-          style="width: 100%"
         ></textarea>
       </div>
-      <button
-        type="submit"
-        class="submit-button"
-        [disabled]="!commentForm.form.valid"
-      >
+
+      <button type="submit" class="submit-button" [disabled]="!commentForm.form.valid">
         Komment beküldése
       </button>
     </form>
 
-    <!-- Comments Display - bound to the component's `comments` -->
     <div class="comments-section">
-      <h3>
-        Kommentek (<span id="commentCount">{{ comments.length }}</span
-        >)
-      </h3>
+      <h3>Kommentek ({{ comments.length }})</h3>
+
       <div class="comments-list" id="commentsList">
         <div class="comment" *ngFor="let c of comments">
           <div class="comment-meta">
             <span class="comment-username">{{ c.username }}</span>
-            <span class="comment-timestamp">{{
-              c.createdAt | date : "short"
-            }}</span>
+            <span class="comment-timestamp">{{ c.createdAt | date : "short" }}</span>
           </div>
           <div
             class="comment-content"
@@ -176,73 +133,49 @@
             [innerHTML]="c.safeContent"
           ></div>
         </div>
+
         <div *ngIf="comments.length === 0" class="comment empty">
           <div class="comment-content">
-            Még nincsenek kommentek. Légy te az első!
+            Még nincsenek kommentek. Küldj be egyet a demo kipróbálásához.
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Prevention -->
   <div class="card">
-    <h2>Hogyan előzzük meg az XSS-t?</h2>
+    <h2>Védekezési lehetőségek</h2>
     <div class="prevention-list">
       <div class="prevention-item">
         <div class="check-icon">✓</div>
         <div>
-          <strong>
-            <a
-              href="https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
-              target="_blank"
-              >Input Validation:</a
-            ></strong
-          >
-          Mindig ellenőrizd és tisztítsd a felhasználói bemeneteket a szerveren.
+          <strong>Output encoding:</strong> a felhasználói tartalom alapértelmezetten
+          szövegként jelenjen meg, ne HTML-ként.
         </div>
       </div>
       <div class="prevention-item">
         <div class="check-icon">✓</div>
         <div>
-          <strong
-            ><a
-              href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#output-encoding"
-              target="_blank"
-              >Output encoding:</a
-            ></strong
-          >
-          Kódold le a kimenetet, mielőtt megjeleníted a böngészőben, különösen
-          HTML, JavaScript és URL kontextusokban.
+          <strong>Input validation és sanitization:</strong> ha HTML engedélyezett,
+          csak előre meghatározott elemek és attribútumok maradhatnak meg.
         </div>
       </div>
       <div class="prevention-item">
         <div class="check-icon">✓</div>
         <div>
-          <strong>
-            <a
-              href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP"
-              target="_blank"
-              >Content Security Policy:</a
-            ></strong
-          >
-          Implementálj CSP fejléceket a böngésző számára, hogy korlátozd a
-          végrehajtható forrásokat.
+          <strong>Content Security Policy:</strong> CSP segítségével korlátozható,
+          milyen script források futtathatók.
         </div>
       </div>
       <div class="prevention-item">
         <div class="check-icon">✓</div>
         <div>
-          <strong>Használj Security Library-ket:</strong> Használj jól
-          karbantartott könyvtárakat és framework-öket, amelyek beépített
-          biztonsági funkciókat kínálnak.<br />
-          Pl: <strong><a href="https://www.npmjs.com/package/dompurify" target="_blank"
-            > DOMPurify
-          </a></strong>
+          <strong>Kerüld a bypassSecurityTrustHtml használatát:</strong> felhasználói
+          tartalomnál csak nagyon indokolt és ellenőrzött esetben használható.
         </div>
       </div>
-      <app-code-block title="Safe-Component.ts" [code]="secureCode">
-      </app-code-block>
     </div>
+
+    <app-code-block title="safe-rendering-example.html" [code]="secureCode"></app-code-block>
   </div>
 </div>

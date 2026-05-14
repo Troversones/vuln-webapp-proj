@@ -1,0 +1,161 @@
+<section class="file-upload-page">
+  <div class="card hero-card">
+    <p class="eyebrow">Unsafe File Upload demo</p>
+    <h1>Sérülékeny fájlfeltöltés</h1>
+    <p class="card-text">
+      Ez a modul azt mutatja be, mi történhet akkor, ha egy alkalmazás nem
+      ellenőrzi megfelelően a feltöltött fájl típusát, tartalmát és
+      kiszolgálási módját. A demo szándékosan engedi, hogy akár HTML fájl is
+      feltölthető és később böngészőből megnyitható legyen.
+    </p>
+
+    <div class="alert alert-warning">
+      <strong>Demo cél:</strong>
+      <span>
+        A feltöltött fájlok listája szándékosan közös, nem user specifikus. Ez
+        segít szemléltetni, hogy a rosszul kezelt upload funkció több
+        felhasználót is érinthet.
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Hogyan próbáld ki?</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1.</div>
+        <div>
+          Hozz létre egy <strong>upload-demo.html</strong> fájlt a lent látható
+          példa alapján.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">2.</div>
+        <div>
+          Töltsd fel a fájlt az upload form segítségével.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">3.</div>
+        <div>
+          A feltöltés után a fájl megjelenik a közös listában. Nyisd meg új
+          böngészőfülön a linkre kattintva.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">4.</div>
+        <div>
+          Figyeld meg, hogy a böngésző HTML-ként értelmezheti a feltöltött
+          fájlt, és a benne lévő JavaScript lefuthat.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card upload-card">
+    <h2>Fájl feltöltése</h2>
+
+    <div class="upload-form">
+      <label for="file">Válassz ki egy fájlt</label>
+      <input id="file" type="file" name="file" (change)="onFileSelected($event)" />
+
+      <div class="selected-file" *ngIf="selectedFile">
+        Kiválasztott fájl: <strong>{{ selectedFile.name }}</strong>
+      </div>
+
+      <button type="button" class="submit-button" (click)="uploadFile()">
+        Fájl feltöltése
+      </button>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      <strong>Hiba:</strong>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <div *ngIf="uploadedFileUrl" class="alert alert-success">
+      <strong>Sikeres feltöltés:</strong>
+      <a [href]="uploadedFileUrl" target="_blank" rel="noopener">{{ uploadedFileUrl }}</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Példa feltölthető HTML fájl</h2>
+    <p class="card-text">
+      A példa célja nem kártékony működés, hanem annak szemléltetése, hogy a
+      szerver által nyilvánosan kiszolgált HTML fájlban lévő JavaScript a
+      böngészőben lefuthat.
+    </p>
+
+    <app-code-block title="upload-demo.html" [code]="maliciousHtmlExample"></app-code-block>
+  </div>
+
+  <div class="card">
+    <h2>Miért lehet veszélyes?</h2>
+    <p class="card-text">
+      Az unsafe file upload nem csak akkor probléma, ha valaki közvetlenül egy
+      feltöltött HTML fájlra kattint. Valósabb helyzetben a fájl el lehet rejtve
+      egy feltöltött repositoryban, dokumentumcsomagban vagy akár egy
+      videómegosztó platformra feltöltött, megtévesztően elnevezett tartalomként.
+    </p>
+    <p class="card-text">
+      Ha az alkalmazás nem ellenőrzi megfelelően, hogy a feltöltött fájl valóban
+      az-e, aminek látszik, akkor egy támadó például videónak vagy ártalmatlan
+      dokumentumnak álcázhat olyan tartalmat, amely megnyitáskor JavaScriptet
+      futtat, átirányít egy másik oldalra, vagy további social engineering
+      támadást indít.
+    </p>
+  </div>
+
+  <div class="card uploaded-files-card">
+    <h2>Feltöltött fájlok</h2>
+    <p class="card-text">
+      A lista a backend <strong>GET /api/upload/list</strong> endpointjából érkezik,
+      és szándékosan az összes feltöltött fájlt megjeleníti.
+    </p>
+
+    <div *ngIf="uploadedFiles.length > 0; else emptyList" class="uploaded-files">
+      <a
+        class="uploaded-file"
+        *ngFor="let file of uploadedFiles"
+        [href]="file.url"
+        target="_blank"
+        rel="noopener"
+      >
+        <span>
+          <strong>{{ file.filename }}</strong>
+          <small>{{ file.url }}</small>
+        </span>
+        <code>{{ file.size }} bytes</code>
+      </a>
+    </div>
+
+    <ng-template #emptyList>
+      <div class="empty-list">
+        Még nincs feltöltött fájl, vagy a backend jelenleg nem elérhető.
+      </div>
+    </ng-template>
+  </div>
+
+  <div class="card">
+    <h2>Védekezési technikák</h2>
+    <div class="prevention-list">
+      <div class="prevention-item">
+        <strong>Fájltípus ellenőrzés:</strong>
+        <span>Csak kifejezetten engedélyezett MIME type és kiterjesztés legyen feltölthető.</span>
+      </div>
+      <div class="prevention-item">
+        <strong>Tartalom ellenőrzés:</strong>
+        <span>A fájl valódi tartalmát is ellenőrizni kell, nem elég a kiterjesztésre hagyatkozni.</span>
+      </div>
+      <div class="prevention-item">
+        <strong>Biztonságos kiszolgálás:</strong>
+        <span>A feltöltött fájlokat lehetőleg ne futtatható HTML/JS tartalomként szolgálja ki a szerver.</span>
+      </div>
+      <div class="prevention-item">
+        <strong>Izolált storage:</strong>
+        <span>A feltöltések elkülönített helyen legyenek, ne az alkalmazás érzékeny részei mellett.</span>
+      </div>
+    </div>
+  </div>
+</section>

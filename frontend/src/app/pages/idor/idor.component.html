@@ -1,3 +1,167 @@
-<h2>IDOR demo oldal</h2>
+<section class="idor-page">
+  <div class="card hero-card">
+    <p class="eyebrow">Access control demo</p>
+    <h1>IDOR - Insecure Direct Object Reference</h1>
+    <p class="card-text">
+      Az IDOR sérülékenység akkor jelenik meg, amikor az alkalmazás közvetlenül
+      használ egy felhasználó által módosítható azonosítót, például egy URL-ben
+      szereplő user ID-t, de nem ellenőrzi, hogy az aktuális felhasználó valóban
+      hozzáférhet-e az adott erőforráshoz.
+    </p>
 
-<p>Ha ezt látod, akkor be vagy jelentkezve.</p>
+    <div class="alert alert-warning">
+      <strong>Demo cél:</strong>
+      <span>
+        Ebben a projektben a tényleges IDOR demonstráció a profil oldalon történik.
+        A route paraméterben szereplő ID módosításával más felhasználók adatai is
+        lekérhetők és módosíthatók.
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Hogyan próbáld ki?</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1.</div>
+        <div>
+          Nyisd meg az első profil oldalt a lenti gombbal:
+          <strong>/profile/1</strong>.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">2.</div>
+        <div>
+          Figyeld meg, hogy a profil oldal az URL-ben lévő ID alapján tölti be a
+          felhasználó adatait.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">3.</div>
+        <div>
+          Módosítsd az URL végét például <strong>/profile/2</strong> vagy
+          <strong>/profile/3</strong> értékre.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">4.</div>
+        <div>
+          Ha a backend fut, láthatóvá válik, hogy az alkalmazás más felhasználó
+          adatait is visszaadja és módosíthatóvá teszi.
+        </div>
+      </div>
+    </div>
+
+    <a class="primary-action" routerLink="/profile/1">
+      Profil demo megnyitása
+    </a>
+  </div>
+
+  <div class="card">
+    <h2>Miért sérülékeny?</h2>
+    <p class="card-text">
+      A backend a <strong>GET /api/user/:id</strong> és
+      <strong>POST /api/user/:id/update</strong> endpointokon az URL-ben kapott
+      ID alapján dolgozik. Oktatási célból nincs ownership ellenőrzés, ezért az
+      alkalmazás nem vizsgálja, hogy a bejelentkezett felhasználó csak a saját
+      profilját nézi vagy módosítja-e.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>A sérülékeny működés kódszinten</h2>
+    <p class="card-text">
+      A profil oldal az URL-ben szereplő azonosítóból dolgozik. Ha a felhasználó
+      a böngésző címsorában átírja az ID-t, a frontend ugyanarra a backend
+      mintára kérdez rá, csak más objektumazonosítóval.
+    </p>
+
+    <app-code-block title="URL alapú objektumazonosítók" [code]="vulnerableGetCode"></app-code-block>
+
+    <p class="card-text">
+      A probléma nem önmagában az, hogy az URL tartalmaz ID-t. Ez sok webes
+      alkalmazásban teljesen normális. A sérülékenység ott keletkezik, hogy a
+      backend nem ellenőrzi, hogy az aktuális felhasználó jogosult-e az adott ID
+      megtekintésére vagy módosítására.
+    </p>
+
+    <app-code-block title="sérülékeny controller logika" [code]="backendExampleCode"></app-code-block>
+  </div>
+
+  <div class="card">
+    <h2>Mi történik módosításkor?</h2>
+    <p class="card-text">
+      A demo során a profil mentése a <strong>POST /api/user/:id/update</strong>
+      endpointot használja. Ha az URL-ben a <strong>2</strong>-es ID szerepel,
+      akkor a kérés a 2-es felhasználó adatait próbálja módosítani, függetlenül
+      attól, hogy eredetileg ki jelentkezett be.
+    </p>
+
+    <app-code-block title="példa módosító kérés" [code]="vulnerableUpdateCode"></app-code-block>
+
+    <div class="alert alert-danger">
+      <strong>Lényeg:</strong>
+      <span>
+        Az IDOR nem feltétlenül látványos technikai hiba. Sokszor csak annyi
+        történik, hogy egy azonosító átírható, és a szerver túlzottan megbízik
+        ebben az értékben.
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Védekezési technikák</h2>
+    <div class="prevention-list">
+      <div class="prevention-item">
+        <strong>Ownership ellenőrzés:</strong>
+        <span>
+          A backend minden lekérésnél és módosításnál ellenőrizze, hogy az
+          aktuális felhasználó jogosult-e az adott erőforráshoz.
+        </span>
+      </div>
+      <div class="prevention-item">
+        <strong>Szerveroldali jogosultságkezelés:</strong>
+        <span>
+          A frontend route guard önmagában nem védelem. A valódi hozzáférési
+          döntést a szervernek kell meghoznia.
+        </span>
+      </div>
+      <div class="prevention-item">
+        <strong>Mezőszintű szűrés:</strong>
+        <span>
+          Ne lehessen tetszőleges body mezőket összemásolni a user entitásra.
+          Csak az engedélyezett mezőket szabad módosítani.
+        </span>
+      </div>
+      <div class="prevention-item">
+        <strong>Naplózás és monitorozás:</strong>
+        <span>
+          Gyanús lehet, ha egy felhasználó rövid idő alatt sok különböző ID-jű
+          profilt próbál elérni.
+        </span>
+      </div>
+    </div>
+
+    <app-code-block title="egyszerűsített védett logika" [code]="saferBackendCode"></app-code-block>
+
+    <p class="card-text">
+      Ebben a szakdolgozati demo alkalmazásban ezek a védelmek szándékosan
+      hiányoznak, hogy a sérülékenység működése egyértelműen bemutatható legyen.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>IDOR és CSRF különbsége ebben a projektben</h2>
+    <p class="card-text">
+      Mindkét demo a profil adatait érinti, de más problémát mutat be. Az IDOR
+      esetén a felhasználó közvetlenül módosítja az URL-ben szereplő objektum ID-t,
+      és így más profilhoz fér hozzá. A CSRF esetén a felhasználó böngészője egy
+      külső támadó oldalról küld kérést a profil módosítására.
+    </p>
+    <p class="card-text">
+      Ezért marad a profil oldal inkább tiszta demo-felület: ott csak a
+      módosítható adatok és a kipróbáláshoz szükséges instrukciók kapnak helyet,
+      a részletes elméleti magyarázat pedig ezen az IDOR oldalon szerepel.
+    </p>
+  </div>
+</section>

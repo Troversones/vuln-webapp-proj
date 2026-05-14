@@ -15,20 +15,32 @@ export class DatabaseSeederService implements OnModuleInit {
             {
                 username: 'alice',
                 password: 'alice123',
-                email: 'alice@test.com',
-                bio: 'Alice bio'
+                email: 'alice.demo@example.com',
+                bio: 'Alice egy átlagos demo felhasználó, aki a profil oldal IDOR bemutatójához használható.'
             },
             {
-                username: 'habbab',
-                password: 'habbab123',
-                email: 'habbab@test.com',
-                bio: 'Habbab bio'
+                username: 'bob',
+                password: 'bob123',
+                email: 'bob.demo@example.com',
+                bio: 'Bob adatai szándékosan elérhetők URL-ben módosított user ID használatával.'
             },
             {
-                username: 'trevor',
-                password: 'trevor123',
-                email: 'trevor@test.com',
-                bio: 'Trevor bio'
+                username: 'charlie',
+                password: 'charlie123',
+                email: 'charlie.demo@example.com',
+                bio: 'Charlie profilja jól használható annak szemléltetésére, hogy más felhasználó adatai is módosíthatók.'
+            },
+            {
+                username: 'diana',
+                password: 'diana123',
+                email: 'diana.demo@example.com',
+                bio: 'Diana egy további teszt felhasználó a több felhasználós sérülékenységi demókhoz.'
+            },
+            {
+                username: 'erik',
+                password: 'erik123',
+                email: 'erik.demo@example.com',
+                bio: 'Erik profilja a CSRF és IDOR demonstrációk ellenőrzéséhez használható.'
             }
         ];
 

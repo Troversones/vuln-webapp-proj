@@ -1,44 +1,65 @@
 <div class="home">
-  <div class="card">
+  <div class="card hero-card">
     <div class="card-header">
-      <lucide-icon
-        [img]="Shield"
-        color="#de1717"
-        class="icon-red"
-      ></lucide-icon>
-      <h1>Webalkalmazás-biztonsági Sérülékenységek (Bemutató)</h1>
+      <lucide-icon [img]="Shield" class="icon icon-red"></lucide-icon>
+      <div>
+        <p class="eyebrow">Szakdolgozati demo alkalmazás</p>
+        <h1>Webalkalmazás-biztonsági sérülékenységek</h1>
+      </div>
     </div>
+
     <p class="card-text">
-      Ez az oktató webalkalmazás olyan sérülékenységeket mutat be, amelyek
-      gyakran megjelennek valós webes rendszerekben. A platform célja, hogy
-      fejlesztők, hallgatók és érdeklődők jobban megértsék a biztonsági hibák
-      működését, kockázatait és kihasználási módjait.
+      Ez az oktatási célú Angular + NestJS alkalmazás gyakori webes
+      sérülékenységeket mutat be interaktív példákon keresztül. A cél az, hogy a
+      hibák működése, kockázata és alapvető megelőzési lehetőségei könnyen
+      érthetők és screenshotolhatók legyenek.
     </p>
+
     <div class="alert alert-warning">
       <lucide-icon [img]="TriangleAlert" class="alert-icon"></lucide-icon>
       <div>
         <p>
-          <strong>Figyelem:</strong> Ez az alkalmazás szándékosan tartalmaz
-          biztonsági sérülékenységeket oktatási célból. A bemutatott mintákat és
-          technikákat SOHA nem szabad éles rendszerekben alkalmazni.
+          <strong>Figyelem:</strong> Az alkalmazás szándékosan tartalmaz
+          sérülékeny megoldásokat. A bemutatott minták kizárólag oktatási célra
+          szolgálnak, production rendszerben nem alkalmazhatók.
         </p>
       </div>
     </div>
   </div>
 
+  <div class="module-grid">
+    <div class="module-card">
+      <h3>Stored XSS</h3>
+      <p>Kommentrendszer alapú demo, ahol a tárolt HTML/JavaScript tartalom később újra megjelenik.</p>
+    </div>
+    <div class="module-card">
+      <h3>IDOR</h3>
+      <p>URL-ben módosítható user ID szemlélteti az ownership ellenőrzés hiányát.</p>
+    </div>
+    <div class="module-card">
+      <h3>CSRF</h3>
+      <p>Külső HTML form küld állapotmódosító kérést a profil módosító endpoint felé.</p>
+    </div>
+    <div class="module-card">
+      <h3>Unsafe File Upload</h3>
+      <p>Nem megfelelően ellenőrzött feltöltés és nyilvánosan kiszolgált fájlok demonstrációja.</p>
+    </div>
+    <div class="module-card">
+      <h3>Clickjacking</h3>
+      <p>Fake video player mögé helyezett rejtett iframe mutatja be a megtévesztő kattintást.</p>
+    </div>
+  </div>
+
   <div class="card">
-    <h2>Mit fogsz megtanulni?</h2>
+    <h2>Mit érdemes figyelni a demók során?</h2>
     <div class="grid">
       <div class="feature">
         <lucide-icon [img]="Code" class="feature-icon icon-blue"></lucide-icon>
         <div>
-          <h3>Tárolt Cross-Site Scripting (Stored XSS)</h3>
+          <h3>Sérülékeny működés</h3>
           <p>
-            Megismerheted, hogyan működik a tárolt (Stored) Cross-Site Scripting
-            sérülékenység, amely lehetővé teszi, hogy a támadó rosszindulatú
-            JavaScript kódot juttasson az alkalmazás adatbázisába. A beágyazott
-            kód minden későbbi felhasználónál automatikusan lefut, amikor a
-            sérülékeny oldal betöltődik.
+            A példákban szándékosan hiányoznak bizonyos ellenőrzések, szűrések
+            vagy biztonsági fejlécek, hogy a támadási minta jól látható legyen.
           </p>
         </div>
       </div>
@@ -48,10 +69,9 @@
         <div>
           <h3>Védekezési technikák</h3>
           <p>
-            Megismerheted, hogyan lehet megfelelően tisztítani a felhasználói
-            bemeneteket, hogyan működik a Content Security Policy (CSP), és
-            milyen fejlécek vagy architekturális megoldások csökkentik a
-            támadási felületet.
+            Minden fontosabb modul tartalmaz magyarázatot arról is, milyen
+            szerveroldali vagy böngészőoldali megoldásokkal lehet csökkenteni a
+            kockázatot.
           </p>
         </div>
       </div>
@@ -59,46 +79,16 @@
   </div>
 
   <div class="card">
-    <h2>A demóban bemutatott webalkalmazás-sérülékenységek</h2>
-    <p class="card-text">
-      Az alkalmazás olyan gyakori és könnyen demonstrálható sérülékenységeket
-      mutat be, amelyek valós webes rendszerekben is előfordulnak. Minden modul
-      részletes magyarázatot, kihasználható példát és megelőzési javaslatokat
-      tartalmaz.
-    </p>
-    <ol class="owasp-list">
-      <li>
-        <strong>Tárolt (Stored) Cross-Site Scripting (XSS)</strong><br />
-      </li>
-      <li>
-        <strong>Hozzáférés-ellenőrzési hiba (IDOR - Insecure Direct ObjectReference)</strong><br />
-      </li>
-
-      <li><strong>Sérülékeny fájlfeltöltés</strong><br /></li>
-
-      <li>
-        <strong>Nem biztonságos konfigurációk</strong><br />
-      </li>
-
-      <li><strong>Input validáció hiánya</strong><br /></li>
-
-      <li>
-        <strong>Túlzottan részletes hibajelzések</strong><br />
-      </li>
-    </ol>
-  </div>
-
-  <div class="card">
     <h2>Első lépések</h2>
     <p class="card-text">
-      A navigációs sáv segítségével válaszd ki a bemutatni kívánt sérülékenységi
-      típust. Minden modul tartalmaz:
+      A navigációs sávból válaszd ki a vizsgálni kívánt modult. A védett demo
+      oldalakhoz jelentkezz be a Login oldalon látható teszt felhasználók egyikével.
     </p>
     <ul class="feature-list">
-      <li>részletes magyarázatot a sérülékenység működéséről</li>
-      <li>egyszerű, oktatási célú kódrészleteket</li>
-      <li>interaktív, kihasználható demót</li>
-      <li>megelőzési és védekezési stratégiákat</li>
+      <li>először olvasd el a rövid magyarázatot</li>
+      <li>próbáld ki az interaktív demo lépéseit</li>
+      <li>figyeld meg, milyen adat vagy állapot változik</li>
+      <li>nézd meg a védekezési javaslatokat és kódpéldákat</li>
     </ul>
   </div>
 </div>

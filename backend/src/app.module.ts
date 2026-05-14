@@ -8,9 +8,14 @@ import { join } from 'path';
 import { CommentsModule } from './comments/comments.module';
 import { UserModule } from './user/user.module';
 import { DatabaseSeederService } from './database.seeder';
+import { UploadController } from './upload/upload.controller';
 
 @Module({
   imports: [
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'uploads'),
+      serveRoot: '/uploads',
+    }),
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', '..', 'frontend', 'dist', 'frontend', 'browser'),
     }),
@@ -25,7 +30,7 @@ import { DatabaseSeederService } from './database.seeder';
     CommentsModule,
     UserModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, UploadController],
   providers: [AppService, DatabaseSeederService],
 })
 export class AppModule {}

@@ -2,8 +2,10 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { join } from 'path';
 import { existsSync, unlinkSync } from 'fs';
+import { readdirSync } from 'fs';
 import { DataSource } from 'typeorm';
 import { CommentsEntity } from './comments/comments.entity';
+import * as express from 'express';
 
 async function bootstrap() {
   // Reset DB file before Nest/TypeORM initializes (optional environment parameter RESET_AND_SEED)
@@ -19,9 +21,26 @@ async function bootstrap() {
     } catch (err) {
       console.error('[seed] failed to remove DB file', err);
     }
+
+    // Clear uploads folder
+    try {
+      const uploadsDir = join(process.cwd(), 'uploads');
+      if (existsSync(uploadsDir)) {
+        const files = readdirSync(uploadsDir);
+        files.forEach(file => {
+          unlinkSync(join(uploadsDir, file));
+        });
+        console.log('[seed] cleared uploads folder');
+      }
+    } catch (err) {
+      console.log('[seed] uploads folder not found or already empty');
+    }
   }
 
   const app = await NestFactory.create(AppModule);
+
+  // allow classic HTML form submissions with URL-encoded body data
+  app.use(express.urlencoded({ extended: true }));
 
   // optional: enable CORS in dev
   if (process.env.NODE_ENV !== 'production') {
@@ -36,16 +55,16 @@ async function bootstrap() {
       const commentsRepo = dataSource.getRepository(CommentsEntity);
       const seedComments = [
         {
-          username: 'Trevor',
-          content: 'Welcome to the demo — this comment is seeded.',
+          username: 'alice',
+          content: 'Ez egy normal, artalmatlan komment a Stored XSS demo kiindulo allapotahoz.',
         },
         {
-          username: 'Alice',
-          content: 'This is a very awesome comment I guess.',
+          username: 'bob',
+          content: 'A kommentek szandekosan tarolasra kerulnek, majd kesobb ujra megjelennek az oldalon.',
         },
         {
-          username: 'Gusztáv',
-          content: 'Füstölt kolbász',
+          username: 'charlie',
+          content: '<strong>Formazott HTML komment</strong> - ez meg nem script, de jol mutatja, hogy HTML tartalom is megjelenhet.',
         },
       ];
 

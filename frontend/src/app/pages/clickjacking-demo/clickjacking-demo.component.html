@@ -1,0 +1,199 @@
+<section class="clickjacking-demo" [class.attack-success]="dangerActivated">
+  <div class="card">
+    <div class="demo-header">
+      <p class="eyebrow">Frontend-only biztonsági demo</p>
+      <h1>Clickjacking Demo</h1>
+    </div>
+  </div>
+
+  <div class="card demo-card">
+    <div class="attack-stage">
+      <div class="fake-player" aria-hidden="true">
+        <div class="video-screen">
+          <div class="video-title">
+            <span class="youtube-mark">▶</span>
+            <span>Biztonságtudatossági tréning - Full HD</span>
+          </div>
+
+          <div class="play-area">
+            <div class="play-button">
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="play-click-trap" aria-hidden="true">
+        <iframe
+          class="clickjacking-frame"
+          src="/clickjacking-target"
+          title="Rejtett clickjacking céloldal"
+          scrolling="no"
+        ></iframe>
+      </div>
+    </div>
+
+    <div class="note" *ngIf="dangerActivated">
+      Az iframe szándékosan szinte teljesen átlátszó. A látható play gomb csak a megtévesztő felület.
+    </div>
+  </div>
+
+  <div class="danger-result" *ngIf="dangerActivated">
+    <strong>A clickjacking sikeresen lefutott.</strong>
+    <span>
+      Ez történik, ha egy sérülékeny oldal iframe-ben betölthető: a felhasználó
+      azt hiszi, hogy a play gombra kattintott, de valójában a rejtett céloldali
+      műveletet indította el.
+    </span>
+  </div>
+
+  <div class="card">
+    <h2>Mi történik ebben a demo-ban?</h2>
+    <p class="card-text">
+      A clickjacking lényege, hogy a felhasználó egy látható, megbízhatónak tűnő
+      felületre kattint, miközben a kattintás egy másik, rejtett oldal elemére
+      érkezik. Ebben a példában a videólejátszó csak megtévesztő felület, a
+      tényleges kattintási cél pedig a
+      <a routerLink="/clickjacking-target">Clickjacking Target Page</a>.
+    </p>
+    <p class="card-text">
+      A támadás azért működik, mert a céloldal nem tiltja meg, hogy más oldal
+      iframe-ben betöltse. A böngésző ilyenkor megjeleníti a beágyazott oldalt,
+      és a felhasználó kattintása technikailag az iframe tartalmára kerülhet,
+      akkor is, ha az iframe szinte teljesen átlátszó.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>A támadás lépései</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1.</div>
+        <div>
+          <strong>A céloldal iframe-be kerül:</strong> a támadó oldal betölti a
+          <a routerLink="/clickjacking-target">/clickjacking-target</a> route-ot
+          egy szinte teljesen átlátszó iframe-ben.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">2.</div>
+        <div>
+          <strong>A felhasználó megtévesztése:</strong> a látható YouTube-szerű
+          play gomb pontosan a rejtett céloldali gomb fölé kerül.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">3.</div>
+        <div>
+          <strong>A kattintás átmegy:</strong> a felhasználó azt hiszi, hogy a
+          videót indítja el, de a kattintás az iframe-ben lévő céloldali gombra
+          érkezik.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">4.</div>
+        <div>
+          <strong>A művelet lefut:</strong> a target oldal aktiválja a veszélyes
+          állapotot, a demo pedig piros visszajelzéssel jelzi a sikeres
+          clickjacking flow-t.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>A sérülékeny beágyazás</h2>
+    <p class="card-text">
+      A demo szándékosan engedi, hogy a céloldal iframe-ben megjelenjen. A
+      rejtett iframe csak minimálisan látható, de továbbra is kattintható. A
+      példában a kis iframe pontosan a hamis play gomb fölé kerül, ezért a
+      felhasználói kattintás a beágyazott target oldal gombjára esik.
+    </p>
+    <app-code-block title="clickjacking-demo.html" [code]="vulnerableIframeCode"></app-code-block>
+    <div class="alert alert-danger">
+      <strong>Fontos:</strong>
+      <span>
+        A <a routerLink="/clickjacking-target">/clickjacking-target</a> ebben a
+        modulban szándékosan sérülékeny. Production környezetben egy érzékeny
+        műveletet tartalmazó oldalnál nem szabad engedni az ilyen beágyazást.
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Védekezési lehetőségek</h2>
+    <p class="card-text">
+      A clickjacking elleni védekezés fő célja, hogy a böngésző ne engedje a
+      védendő oldalt idegen oldal keretében megjelenni. Ezt általában HTTP
+      fejlécekkel érdemes megoldani, mert így a védelem már a dokumentum
+      betöltésekor érvényesül.
+    </p>
+    <div class="prevention-list">
+      <div class="prevention-item">
+        <strong>X-Frame-Options:</strong>
+        <span>Megtilthatja vagy korlátozhatja, hogy az oldal iframe-ben jelenjen meg.</span>
+      </div>
+      <div class="prevention-item">
+        <strong>CSP frame-ancestors:</strong>
+        <span>Modern, rugalmasabb megoldás annak szabályozására, hogy milyen oldalak ágyazhatják be a céloldalt.</span>
+      </div>
+    </div>
+    <app-code-block title="példa HTTP fejlécek" [code]="frameProtectionCode"></app-code-block>
+    <p class="card-text">
+      Ha egy oldal csak a saját alkalmazáson belül ágyazható be, akkor a
+      teljes tiltás helyett használható az azonos originre korlátozott beállítás is.
+    </p>
+    <app-code-block title="azonos originre korlátozott példa" [code]="sameOriginProtectionCode"></app-code-block>
+    <p class="card-text">
+      Ebben a modulban ezeket a védelmeket szándékosan nem használjuk, mert a cél
+      a clickjacking működésének oktatási bemutatása.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Mikor különösen veszélyes?</h2>
+    <p class="card-text">
+      A clickjacking akkor jelent komoly kockázatot, ha a rejtett oldalon
+      valamilyen érzékeny művelet indítható el egyetlen kattintással. Ilyen lehet
+      például beállítás módosítása, jogosultság engedélyezése, profiladat
+      változtatása vagy egy állapotváltó gomb megnyomása.
+    </p>
+    <p class="card-text">
+      A kockázat tovább nő, ha a felhasználó már be van jelentkezve a céloldalon.
+      Ilyenkor a böngésző a meglévő session alapján hitelesített kérést hajthat
+      végre, miközben a felhasználó nem látja tisztán, hogy valójában mire
+      kattintott.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>További olvasnivaló</h2>
+    <ul class="resource-list">
+      <li>
+        <a href="https://owasp.org/www-community/attacks/Clickjacking" target="_blank" rel="noopener">
+          OWASP - Clickjacking
+        </a>
+      </li>
+      <li>
+        <a href="https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html" target="_blank" rel="noopener">
+          OWASP Clickjacking Defense Cheat Sheet
+        </a>
+      </li>
+      <li>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options" target="_blank" rel="noopener">
+          MDN - X-Frame-Options
+        </a>
+      </li>
+      <li>
+        <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors" target="_blank" rel="noopener">
+          MDN - CSP frame-ancestors
+        </a>
+      </li>
+      <li>
+        <a href="https://portswigger.net/web-security/learning-paths/clickjacking" target="_blank" rel="noopener">
+          PortSwigger Web Security Academy - Clickjacking
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>

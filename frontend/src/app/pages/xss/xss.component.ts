@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewChecked } from '@angular/core';
+import { AfterViewChecked, Component, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +8,7 @@ import { CodeblockComponent } from '../../shared/codeblock/codeblock.component';
 
 interface Comment {
   id: number;
-  username:string;
+  username: string;
   content: string;
   createdAt: string;
   safeContent?: SafeHtml;
@@ -24,10 +24,39 @@ interface Comment {
 export class XssComponent implements OnInit, AfterViewChecked {
   readonly Bug = Bug;
   readonly TriangleAlert = TriangleAlert;
+
   comments: Comment[] = [];
   newComment = '';
   newUsername = '';
   private lastRenderedCommentIds = new Set<number>();
+
+  vulnerableCode = `// Szandekosan serulekeny frontend demo reszlet
+this.http.get<Comment[]>('/api/comments')
+  .subscribe(data => {
+    this.comments = data.map(comment => ({
+      ...comment,
+      safeContent: this.sanitizer.bypassSecurityTrustHtml(comment.content)
+    }));
+  });
+
+// A demo ezutan a megjelenitett script tageket ujra letrehozza,
+// hogy a Stored XSS hatasa latvanyosan demonstralhato legyen.`;
+
+  xssRawCode = `<img src=x onerror="alert('Stored XSS demo')">
+<script>alert('Stored script executed')</script>
+<img src=x onerror="document.body.style.background='#fee2e2'">`;
+
+  secureCode = `// Biztonsagosabb irany production rendszerben
+// 1. ne hasznalj bypassSecurityTrustHtml-t felhasznaloi tartalomra
+// 2. tarold es jelenitsd meg a kommentet egyszeru szovegkent
+// 3. ha HTML engedelyezett, szerver- es kliensoldali sanitization szukseges
+
+<div class="comment-content">
+  {{ comment.content }}
+</div>
+
+// Backend oldalon csak engedelyezett HTML elemeket szabad atengedni,
+// script, event handler es javascript: URL nelkul.`;
 
   constructor(private http: HttpClient, private sanitizer: DomSanitizer) {}
 
@@ -36,18 +65,15 @@ export class XssComponent implements OnInit, AfterViewChecked {
   }
 
   ngAfterViewChecked() {
-    // After Angular updated the DOM it executes any scripts for newly rendered comments
     this.executePendingScripts();
   }
 
   loadComments() {
     this.http.get<Comment[]>('/api/comments').subscribe(data => {
-      // attach a SafeHtml property for rendering
       this.comments = data.map(c => ({
         ...c,
         safeContent: this.sanitizer.bypassSecurityTrustHtml(c.content)
       }));
-      // clear tracker so we will execute scripts for newly-loaded comments
       this.lastRenderedCommentIds.clear();
     });
   }
@@ -59,10 +85,10 @@ export class XssComponent implements OnInit, AfterViewChecked {
       username: this.newUsername,
       content: this.newComment
     }).subscribe(() => {
-        this.newComment = '';
-        this.newUsername = '';
-        this.loadComments();
-      });
+      this.newComment = '';
+      this.newUsername = '';
+      this.loadComments();
+    });
   }
 
   private executePendingScripts() {
@@ -72,98 +98,20 @@ export class XssComponent implements OnInit, AfterViewChecked {
       const container = document.getElementById(`comment-${c.id}`);
       if (!container) continue;
 
-      // query for any script tags found inside the rendered HTML
       const scripts = Array.from(container.querySelectorAll('script'));
       scripts.forEach((oldScript) => {
         const newScript = document.createElement('script');
 
-        // copy attributes (if needed)
         for (let i = 0; i < oldScript.attributes.length; i++) {
           const attr = oldScript.attributes[i];
           newScript.setAttribute(attr.name, attr.value);
         }
 
-        // inline script content
         newScript.text = oldScript.textContent ?? '';
-        //append and remove (optional)
         container.appendChild(newScript);
-        // If you want to remove the newly appended script after execution:
-        // container.removeChild(newScript);
       });
 
       this.lastRenderedCommentIds.add(c.id);
     }
   }
-
-
-  vulnerableCode = `// VULNERABLE CODE - DO NOT USE IN PRODUCTION
-import { Component, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-
-interface Comment {
-  id: number;
-  username: string;
-  content: string;     // <-- ez a mező tartalmazza a nyers HTML-t / scriptet
-  createdAt: string;
-}
-
-@Component({
-  selector: 'app-xss-demo',
-  templateUrl: './xss-demo.component.html'
-})
-export class XssDemoComponent implements OnInit {
-
-  comments: Comment[] = [];
-
-  constructor(private http: HttpClient) {}
-
-  ngOnInit() {
-    // sérülékeny: a tartalmat minden tisztítás nélkül betöltjük
-    this.http.get<Comment[]>('/api/comments')
-      .subscribe(data => this.comments = data);
-  }
-}`;
-
-  xssRawCode = `<img src=x onerror="alert('XSS')">
-<script>alert('Try me')</script>
-<img src=x onerror="document.body.innerHTML='if you dare!'">`;
-
-  secureCode = `// SAFE CODE - Use this approach instead
-import { Component, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import DOMPurify from 'dompurify';
-
-interface Comment {
-  id: number;
-  username: string;
-  content: string;
-  createdAt: string;
-  safeContent?: SafeHtml;
-}
-
-@Component({
-  selector: 'app-xss-demo',
-  templateUrl: './xss-demo.component.html'
-})
-export class XssDemoComponent implements OnInit {
-
-  comments: Comment[] = [];
-
-  constructor(private http: HttpClient, private sanitizer: DomSanitizer) {}
-
-  ngOnInit() {
-    // Safe: Sanitize content before displaying using DOMPurify
-    this.http.get<Comment[]>('/api/comments')
-      .subscribe(data => {
-        this.comments = data.map(comment => ({
-          ...comment,
-          safeContent: this.sanitizer.bypassSecurityTrustHtml(
-            DOMPurify.sanitize(comment.content)
-          )
-        }));
-      });
-  }
-}`;
-
 }

@@ -40,4 +40,10 @@ export class UserController {
     update(@Param('id') id: string, @Body() body: any) {
         return this.userService.update(Number(id), body);
     }
+
+    // POST /api/user/:id/update - useful for HTML forms and CSRF demo
+    @Post(':id/update')
+    updateFromForm(@Param('id') id: string, @Body() body: any) {
+        return this.userService.update(Number(id), body);
+    }
 }

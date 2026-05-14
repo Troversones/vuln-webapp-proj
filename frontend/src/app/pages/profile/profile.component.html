@@ -1,1 +1,72 @@
-<p>profile works!</p>
+<section class="profile-page">
+  <div class="card">
+    <p class="eyebrow">IDOR / CSRF demo target</p>
+    <h1>Profil oldal</h1>
+    <p class="card-text">
+      Ez az oldal a demo célpontja. Az IDOR kipróbálásához módosítsd az URL-ben
+      szereplő profilt, például <strong>/profile/1</strong> helyett
+      <strong>/profile/2</strong> értékre.
+    </p>
+
+    <div class="profile-links">
+      <a
+        *ngFor="let id of demoProfileLinks"
+        [routerLink]="['/profile', id]"
+        [class.active]="userId === id"
+      >
+        /profile/{{ id }}
+      </a>
+    </div>
+  </div>
+
+  <div class="alert alert-warning">
+    <strong>Demo instrukció:</strong>
+    <span>
+      Az IDOR esetén te írod át az ID-t az URL-ben. A CSRF demo később ugyanezt
+      a mentési endpointot fogja külső HTML formból meghívni.
+    </span>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    <strong>Megjegyzés:</strong>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <div *ngIf="userData" class="card profile-card">
+    <div class="profile-header">
+      <div>
+        <h2>Felhasználói profil</h2>
+        <p>ID: {{ userData.id }}</p>
+      </div>
+
+      <span class="status-pill live">Backend adat</span>
+    </div>
+
+    <form class="profile-form" (ngSubmit)="updateProfile()">
+      <div class="form-group">
+        <label for="username">Felhasználónév</label>
+        <input id="username" name="username" [(ngModel)]="userData.username" />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" name="email" [(ngModel)]="userData.email" />
+      </div>
+
+      <div class="form-group">
+        <label for="bio">Bio</label>
+        <textarea id="bio" name="bio" rows="5" [(ngModel)]="userData.bio"></textarea>
+      </div>
+
+      <button type="submit" class="submit-button">Profil mentése</button>
+    </form>
+
+    <div *ngIf="saveMessage" class="save-message">
+      {{ saveMessage }}
+    </div>
+  </div>
+
+  <div *ngIf="!userData" class="card loading">
+    Felhasználói adatok betöltése...
+  </div>
+</section>

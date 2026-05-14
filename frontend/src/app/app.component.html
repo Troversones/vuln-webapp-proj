@@ -1,4 +1,6 @@
-<app-nav></app-nav>
+@if (!hideNavInFrameTarget) {
+  <app-nav></app-nav>
+}
 <main class="app">
   <div class="main-content">
     <router-outlet></router-outlet>

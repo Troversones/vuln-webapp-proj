@@ -1,0 +1,133 @@
+<section class="csrf-page">
+  <div class="card hero-card">
+    <p class="eyebrow">Cross-Site Request Forgery demo</p>
+    <h1>CSRF demo</h1>
+    <p class="card-text">
+      A CSRF támadás során a felhasználó böngészője egy külső oldalról küld
+      kérést egy olyan alkalmazás felé, ahol a felhasználó már be van jelentkezve.
+      A böngésző ilyenkor a meglévő authentikációs állapotot használhatja, ezért
+      a kérés a felhasználó nevében hajtódhat végre.
+    </p>
+
+    <div class="alert alert-warning">
+      <strong>Demo cél:</strong>
+      <span>
+        Ebben a projektben a CSRF támadás a profil módosító endpointot használja:
+        <strong>POST /api/user/:id/update</strong>. Ugyanez a profil oldal szerepel
+        az IDOR demóban is, de itt a kérést egy külső HTML fájl indítja.
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Hogyan próbáld ki?</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1.</div>
+        <div>
+          Jelentkezz be a demo alkalmazásba, majd nyisd meg a módosítani kívánt
+          profilt, például <strong>/profile/1</strong>.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">2.</div>
+        <div>
+          Hozz létre egy <strong>csrf-attack.html</strong> fájlt egy tetszőleges
+          külső HTML editorban vagy szövegszerkesztőben.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">3.</div>
+        <div>
+          Másold bele az alábbi támadó HTML kódot, majd nyisd meg a fájlt a saját
+          böngésződben.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-number">4.</div>
+        <div>
+          Kattints a támadó oldalon lévő gombra, majd térj vissza a profil
+          oldalra, és azt a profilt nézd meg, amelynek az ID-ja a form action
+          URL-ben szerepelt.
+        </div>
+      </div>
+    </div>
+
+    <a class="primary-action" routerLink="/profile/1">
+      Profil oldal megnyitása
+    </a>
+  </div>
+
+  <div class="card">
+    <h2>Példa támadó HTML fájl</h2>
+    <p class="card-text">
+      Az alábbi példa az <strong>1-es ID-jú</strong> felhasználó profilját próbálja
+      módosítani. Ha más profilt szeretnél tesztelni, az
+      <strong>action</strong> URL-ben írd át az ID-t, például
+      <strong>/api/user/2/update</strong> értékre.
+    </p>
+
+    <app-code-block title="csrf-attack.html" [code]="csrfAttackCode"></app-code-block>
+
+    <div class="alert alert-danger">
+      <strong>Fontos:</strong>
+      <span>
+        A kódot külön HTML fájlba mentsd, és ne az Angular alkalmazáson belül
+        futtasd. A cél az, hogy a kérés egy külső oldalról induljon.
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Miért működik a demo?</h2>
+    <p class="card-text">
+      A backend szándékosan elfogadja az
+      <strong>application/x-www-form-urlencoded</strong> form submission kéréseket,
+      ezért egy klasszikus HTML form is képes meghívni a profil módosító
+      endpointot. A demo lényege, hogy a támadó oldal nem az alkalmazás saját
+      felületéről indul, mégis állapotmódosító kérést küld.
+    </p>
+    <p class="card-text">
+      Ez különbözik az IDOR-tól: IDOR esetén a felhasználó közvetlenül módosítja
+      az URL-ben szereplő objektum ID-t, CSRF esetén viszont egy külső oldal
+      küld kérést a felhasználó böngészőjén keresztül.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Védekezési technikák</h2>
+    <div class="prevention-list">
+      <div class="prevention-item">
+        <strong>CSRF token:</strong>
+        <span>
+          Minden állapotmódosító kéréshez egy egyedi, szerver által ellenőrzött
+          token szükséges.
+        </span>
+      </div>
+      <div class="prevention-item">
+        <strong>SameSite cookie:</strong>
+        <span>
+          A cookie-k <strong>SameSite=Lax</strong> vagy
+          <strong>SameSite=Strict</strong> beállítása csökkentheti a cross-site
+          kérések kockázatát.
+        </span>
+      </div>
+      <div class="prevention-item">
+        <strong>Origin / Referer ellenőrzés:</strong>
+        <span>
+          A backend ellenőrizheti, hogy az állapotmódosító kérés megbízható
+          oldalról érkezett-e.
+        </span>
+      </div>
+      <div class="prevention-item">
+        <strong>Content-Type szigorítás:</strong>
+        <span>
+          Ha az API csak megfelelően ellenőrzött JSON kéréseket fogad el, a sima
+          HTML form submission nehezebben használható támadásra.
+        </span>
+      </div>
+    </div>
+
+    <app-code-block title="védekezési összefoglaló" [code]="protectedBackendCode"></app-code-block>
+  </div>
+</section>
